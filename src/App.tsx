@@ -1,3 +1,4 @@
+import AlbumManager from './components/AlbumManager'
 import {useEffect,useMemo,useState,startTransition} from 'react'
 import {Plus,Sparkles,CalendarDays,Images,ArrowRight} from 'lucide-react'
 import type {Session} from '@supabase/supabase-js'
@@ -117,7 +118,17 @@ export default function App(){
  else if(view==='backup') content=<BackupCenter/>
  else if(view==='devices') content=<DeviceCenter profile={profile}/>
  else if(view==='settings') content=<SettingsView preferences={preferences} onChange={updatePreferences} profile={profile}/>
- else if(view==='albums') content=<><div className="page-heading"><div><span className="eyebrow">PRIVATE COLLECTIONS</span><h1>Album của bạn</h1><p>Album thường hoặc khóa thêm bằng PIN.</p></div><button className="secondary-btn"><Plus/> Album mới</button></div><PrivateAlbums albums={albums} onOpen={()=>{}}/></>
+ else if (view === 'albums') {
+  content = (
+    <AlbumManager
+      items={items}
+      demo={demo}
+      userId={session?.user.id}
+      onOpenPhoto={setSelected}
+      onFavorite={fav}
+    />
+  )
+} 
  else if(view==='timeline') content=<><div className="page-heading"><div><span className="eyebrow">YOUR STORY</span><h1>Dòng thời gian</h1></div></div>{grouped.map(([m,g])=><section className="timeline" key={m}><div className="timeline-label"><CalendarDays/><h2>{m}</h2><span>{g.length}</span></div><Gallery items={g} onOpen={setSelected} onFavorite={fav} onTrash={trash}/></section>)}</>
  else content=<>
    <section className="memory-hero glass-soft"><div><span className="eyebrow"><Sparkles/> MEMORY OS V3</span><h1>Toàn bộ ký ức.<br/>Một nơi duy nhất.</h1><p>Ảnh, video, AI, backup và bảo mật theo tài khoản.</p><button className="hero-link" onClick={()=>setView('ai')}>Hỏi Memory AI <ArrowRight/></button></div><div className="hero-stack">{filtered.slice(0,3).map((i,idx)=><img key={i.id} src={i.thumbnailUrl||i.url} style={{'--r':`${(idx-1)*7}deg`,'--x':`${(idx-1)*50}px`} as React.CSSProperties}/>)}</div></section>
